@@ -21,11 +21,11 @@ namespace RngCounters
             });
             entries.Add(new IMenuMod.MenuEntry
             {
-                Name = "Use Gradiant",
+                Name = "Use Gradient",
                 Description = "If set, changes the text from green to red progressively",
-                Values = new string[] { "Plain White", "Color Gradiant" },
-                Saver = (i) => GS.ColorGradiant = i != 0,
-                Loader = () => GS.ColorGradiant ? 1 : 0
+                Values = new string[] { "Plain White", "Color Gradient" },
+                Saver = (i) => GS.ColorGradient = i != 0,
+                Loader = () => GS.ColorGradient ? 1 : 0
             });
             entries.Add(new IMenuMod.MenuEntry
             {

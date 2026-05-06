@@ -11,13 +11,13 @@ namespace RngCounters
     public class Settings
     {
         public bool Enabled = true;
-        public bool ColorGradiant = false;
+        public bool ColorGradient = false;
         public bool ArchorToArena = true;
     }
 
     public partial class RngCountersMod : Mod, IGlobalSettings<Settings>
     {
-        public static Color[] gradiants = new Color[] {
+        public static Color[] gradients = new Color[] {
             new Color(000, 255, 000),
             new Color(000, 255, 000),
             new Color(000, 255, 000),
@@ -108,9 +108,9 @@ namespace RngCounters
                 textMeshObject.fontSize = 22;
                 textMeshObject.outlineWidth = 0.2f;
                 textMeshObject.outlineColor = Color.black;
-                if (GS.ColorGradiant)
+                if (GS.ColorGradient)
                 {
-                    textMeshObject.color = gradiants[0];
+                    textMeshObject.color = gradients[0];
                 }
                 else
                 {
@@ -134,9 +134,9 @@ namespace RngCounters
                     Text = _initialText + rngCounterNumber
                 };
 
-                if (GS.ColorGradiant)
+                if (GS.ColorGradient)
                 {
-                    uiRngCounter.ContentColor = gradiants[0];
+                    uiRngCounter.ContentColor = gradients[0];
                 }
                 else
                 {
@@ -154,18 +154,18 @@ namespace RngCounters
             {
                 var tmo = rngCounter.GetComponent<TextMeshPro>();
                 tmo.text = _initialText + rngCounterNumber;
-                if (GS.ColorGradiant)
+                if (GS.ColorGradient)
                 {
-                    tmo.color = gradiants[Math.Min(8, rngCounterNumber)];
+                    tmo.color = gradients[Math.Min(8, rngCounterNumber)];
                 }
             }
 
             if (uiRngCounter != null)
             {
                 uiRngCounter.Text = _initialText + rngCounterNumber;
-                if (GS.ColorGradiant)
+                if (GS.ColorGradient)
                 {
-                    uiRngCounter.ContentColor = gradiants[Math.Min(8, rngCounterNumber)];
+                    uiRngCounter.ContentColor = gradients[Math.Min(8, rngCounterNumber)];
                 }
             }
         }
