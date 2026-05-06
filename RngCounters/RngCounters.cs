@@ -89,7 +89,7 @@ namespace RngCounters
             {
                 rngCounterNumber = 0;
                 _initialText = "Times went into celling: ";
-                _location = new(96f, 5.25f, -5);
+                _location = new(96f, 4f, -5);
                 AddTextBox();
 
                 var roofJumpAntic = GameObject.Find("Mimic Spider").LocateMyFSM("Mimic Spider").GetState("RS Jump Antic");
