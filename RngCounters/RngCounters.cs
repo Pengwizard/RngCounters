@@ -29,7 +29,7 @@ namespace RngCounters
             }
         }
 
-        public override string GetVersion() => GetType().Assembly.GetName().Version.ToString();
+        public override string GetVersion() => "1.0.0";
 
         public RngCountersMod() : base("RngCounters")
         {
