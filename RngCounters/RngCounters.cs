@@ -1,21 +1,38 @@
 using MagicUI.Core;
+using MagicUI.Elements;
 using Modding;
+using Satchel;
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
-using static Mono.Security.X509.X520;
-using Satchel;
-using System.Linq.Expressions;
-using HutongGames.PlayMaker.Actions;
-using HutongGames.PlayMaker;
-using HutongGames.PlayMaker.Actions;
 
 namespace RngCounters
 {
-    public class RngCountersMod : Mod
+    public class Settings
     {
+        public bool Enabled = true;
+        public bool ColorGradiant = false;
+        public bool ArchorToArena = true;
+    }
+
+    public partial class RngCountersMod : Mod, IGlobalSettings<Settings>
+    {
+        public static Color[] gradiants = new Color[] {
+            new Color(000, 255, 000),
+            new Color(000, 255, 000),
+            new Color(000, 255, 000),
+            new Color(000, 255, 000),
+            new Color(125, 125, 000),
+            new Color(125, 125, 000),
+            new Color(125, 125, 000),
+            new Color(125, 125, 000),
+            new Color(255, 000, 000),
+        };
+
         private static RngCountersMod _instance;
+        public static Settings GS { get; set; } = new Settings();
+        private LayoutRoot layout;
+
 
         internal static RngCountersMod Instance
         {
@@ -29,7 +46,7 @@ namespace RngCounters
             }
         }
 
-        public override string GetVersion() => "1.0.0";
+        public override string GetVersion() => "1.1.0";
 
         public RngCountersMod() : base("RngCounters")
         {
@@ -46,53 +63,130 @@ namespace RngCounters
             Log("Initialized");
         }
 
+        public void Unload()
+        {
+            On.GameManager.OnNextLevelReady -= onSceneChange;
+
+            if (layout != null)
+            {
+                layout.Destroy();
+                layout = null;
+            }
+        }
+
         private static string _initialText = "";
         private static string _name = "RngTextbox";
         private static Vector3 _location = new Vector3(0,0,1);
         private static GameObject rngCounter;
+        private static TextObject uiRngCounter;
         private static int rngCounterNumber = 0;
+
 
         private void AddTextBox()
         {
-            var nameObject = new GameObject(_name);
+            if (layout != null)
+            {
+                layout.Destroy();
+                layout = null;
+            }
 
-            nameObject.transform.position = _location + Vector3.up * 1.25f;
-            // nameObject.transform.SetParent(playerContainer.transform);
-            nameObject.transform.localScale = new Vector3(0.25f, 0.25f, nameObject.transform.localScale.z);
+            if (GS.ArchorToArena)
+            {
+                var nameObject = new GameObject(_name);
 
-            nameObject.AddComponent<KeepWorldScalePositive>();
+                nameObject.transform.position = _location + Vector3.up * 1.25f;
+                // nameObject.transform.SetParent(playerContainer.transform);
+                nameObject.transform.localScale = new Vector3(0.25f, 0.25f, nameObject.transform.localScale.z);
 
-            // Add a TextMeshPro component to it, so we can render text
-            var textMeshObject = nameObject.AddComponent<TextMeshPro>();
-            textMeshObject.text = _initialText + rngCounterNumber;
-            textMeshObject.alignment = TextAlignmentOptions.Center;
-            // textMeshObject.font = font;
-            textMeshObject.fontSize = 22;
-            textMeshObject.outlineWidth = 0.2f;
-            textMeshObject.outlineColor = Color.black;
+                nameObject.AddComponent<KeepWorldScalePositive>();
 
-            rngCounter = nameObject;
+                // Add a TextMeshPro component to it, so we can render text
+                var textMeshObject = nameObject.AddComponent<TextMeshPro>();
+                textMeshObject.text = _initialText + rngCounterNumber;
+                textMeshObject.alignment = TextAlignmentOptions.Center;
+                // textMeshObject.font = font;
+                textMeshObject.fontSize = 22;
+                textMeshObject.outlineWidth = 0.2f;
+                textMeshObject.outlineColor = Color.black;
+                if (GS.ColorGradiant)
+                {
+                    textMeshObject.color = gradiants[0];
+                }
+                else
+                {
+                    textMeshObject.color = Color.white;
+                }
+
+                rngCounter = nameObject;
+                uiRngCounter = null;
+            } else
+            {
+                rngCounter = null;
+                layout = new(true, "RNG Counter layout");
+
+
+                uiRngCounter = new TextObject(layout)
+                {
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    VerticalAlignment = VerticalAlignment.Bottom,
+                    FontSize = 22,
+                    Font = UI.TrajanBold,
+                    Text = _initialText + rngCounterNumber
+                };
+
+                if (GS.ColorGradiant)
+                {
+                    uiRngCounter.ContentColor = gradiants[0];
+                }
+                else
+                {
+                    uiRngCounter.ContentColor = Color.white;
+                }
+
+
+            }
         }
 
         private static void UpdateText()
         {
-            var tmo = rngCounter.GetComponent<TextMeshPro>();
             rngCounterNumber += 1;
-            tmo.text = _initialText + rngCounterNumber;
+            if (rngCounter != null)
+            {
+                var tmo = rngCounter.GetComponent<TextMeshPro>();
+                tmo.text = _initialText + rngCounterNumber;
+                if (GS.ColorGradiant)
+                {
+                    tmo.color = gradiants[Math.Min(8, rngCounterNumber)];
+                }
+            }
+
+            if (uiRngCounter != null)
+            {
+                uiRngCounter.Text = _initialText + rngCounterNumber;
+                if (GS.ColorGradiant)
+                {
+                    uiRngCounter.ContentColor = gradiants[Math.Min(8, rngCounterNumber)];
+                }
+            }
         }
 
         private void onSceneChange(On.GameManager.orig_OnNextLevelReady orig, GameManager self)
         {
             orig(self);
 
+            if (!GS.Enabled)
+            {
+                return;
+            }
+
             if (self.sceneName == "Deepnest_32")
             {
                 rngCounterNumber = 0;
-                _initialText = "Times went into celling: ";
+                _initialText = "Celling Jumps: ";
                 _location = new(96f, 4f, -5);
                 AddTextBox();
 
-                var roofJumpAntic = GameObject.Find("Mimic Spider").LocateMyFSM("Mimic Spider").GetState("RS Jump Antic");
+                var roofJumpAntic = GameObject.Find("Mimic Spider").LocateMyFSM("Mimic Spider").GetState("Roof Drop");
                 roofJumpAntic.AddCustomAction(() => {
                     UpdateText();
                 });
@@ -101,22 +195,22 @@ namespace RngCounters
             if (self.sceneName == "Fungus2_32")
             {
                 rngCounterNumber = 0;
-                _initialText = "Times Pancaked: ";
+                _initialText = "Pancakes: ";
                 _location = new(52f, 1f, -5);
                 AddTextBox();
 
-                On.HutongGames.PlayMaker.Actions.StopParticleEmitter.OnEnter += IncrementCounterForElderHu;
+                On.HutongGames.PlayMaker.Actions.Wait.OnEnter += IncrementCounterForElderHu;
             } else
             {
-                On.HutongGames.PlayMaker.Actions.StopParticleEmitter.OnEnter -= IncrementCounterForElderHu;
+                On.HutongGames.PlayMaker.Actions.Wait.OnEnter -= IncrementCounterForElderHu;
             }
         }
 
-        private void IncrementCounterForElderHu(On.HutongGames.PlayMaker.Actions.StopParticleEmitter.orig_OnEnter orig, HutongGames.PlayMaker.Actions.StopParticleEmitter self)
+        private void IncrementCounterForElderHu(On.HutongGames.PlayMaker.Actions.Wait.orig_OnEnter orig, HutongGames.PlayMaker.Actions.Wait self)
         {
             try
             {
-                if (self.Fsm.ActiveStateName.Contains("Mega Warp Out"))
+                if (self.Fsm.ActiveStateName.Contains("M 3"))
                 {
                     UpdateText();
                 }
@@ -125,6 +219,16 @@ namespace RngCounters
             {
             }
             orig(self);
+        }
+
+        public void OnLoadGlobal(Settings s)
+        {
+            GS = s;
+        }
+
+        public Settings OnSaveGlobal()
+        {
+            return GS;
         }
     }
 }
