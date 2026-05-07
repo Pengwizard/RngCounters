@@ -34,7 +34,8 @@ namespace RngCounters
             Color bgColor,
             Color fgColor,
             string startTitleFsmEvent="FINISHED",
-            System.Func<bool> condition = null)
+            System.Func<bool> condition = null,
+            string subTitleText=null)
         {
             FsmState flashUp = fsm.AddState("Title Flash Up");
             FsmState flashDown = fsm.AddState("Title Flash Down");
@@ -56,13 +57,18 @@ namespace RngCounters
             bossTitle.SetActive(true);
             bossTitle.SetActive(false);
             var bossTitleTMP = bossTitle.GetComponent<TextMeshPro>();
-            bossTitleTMP.color = fgColor;
-            bossTitleTMP.SetText(titleText);
             foreach (var g in bossTitle.GetComponentsInChildren<TextMeshPro>())
             {
                 g.color = fgColor;
                 // g.text = pretitleText;
+                if (subTitleText != null)
+                {
+                    g.SetText(subTitleText);
+                }
             }
+
+            bossTitleTMP.color = fgColor;
+            bossTitleTMP.SetText(titleText);
 
             whiteFader.SetActive(true);
             whiteFader.SetActive(false);

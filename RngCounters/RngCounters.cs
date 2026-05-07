@@ -31,6 +31,15 @@ namespace RngCounters
             new Color(255, 000, 000),
         };
 
+        public static string[] goodRNGMessages = new string[] {
+            "Pog Champ RNG",
+            "WOW! *Wojak pointing meme* Good RNG!",
+            "Pedro Moment",
+            "*clicks tongue* nice",
+            "horse RNG",
+            "Crazy Aura"
+        };
+
         private static RngCountersMod _instance;
         public static Settings GS { get; set; } = new Settings();
         private LayoutRoot layout;
@@ -187,11 +196,17 @@ namespace RngCounters
                 return;
             }
 
+            if (uiRngCounter != null)
+            {
+                uiRngCounter.Text = "";
+            }
+
+            // Nosk
             if (self.sceneName == "Deepnest_32")
             {
                 rngCounterNumber = 0;
                 _initialText = "Celling Jumps: ";
-                _location = new(96f, 4f, -5);
+                _location = new(96f, 2f, -5);
                 AddTextBox();
 
                 var roofJumpAntic = GameObject.Find("Mimic Spider").LocateMyFSM("Mimic Spider").GetState("Roof Drop");
@@ -204,14 +219,15 @@ namespace RngCounters
                 if (GS.GoodRNGMessage)
                 {
                     FullScreenTitleDrop.SetupTitleUp(
-                        gwn, "Pog Champ RNG", "Set Activation", "Wait",
-                        2f, 2f, 1f, 1f,
+                        gwn, goodRNGMessages[UnityEngine.Random.Range(0, goodRNGMessages.Length)], "Set Activation", "Wait",
+                        1.25f, 1.25f, 1f, 1f,
                         Color.black, Color.green,
                         "BOSS DEATH",
                         () => { return rngCounterNumber <= 4; });
                 }
             }
 
+            // Elder Hu
             if (self.sceneName == "Fungus2_32")
             {
                 rngCounterNumber = 0;
@@ -226,15 +242,43 @@ namespace RngCounters
                 if (GS.GoodRNGMessage)
                 {
                     FullScreenTitleDrop.SetupTitleUp(
-                        gwn, "Pog Champ RNG", "Reappear", "",
+                        gwn, goodRNGMessages[UnityEngine.Random.Range(0, goodRNGMessages.Length)], "Reappear", "",
                         1.25f, 1.25f, 1f, 1f,
                         Color.black, Color.green,
                         "FINISHED",
-                        () => { return rngCounterNumber <= 4; });
+                        () => { return rngCounterNumber <= 4; },
+                        "");
                 }
             } else
             {
                 On.HutongGames.PlayMaker.Actions.Wait.OnEnter -= IncrementCounterForElderHu;
+            }
+
+
+            if (self.sceneName == "Fungus1_35")
+            {
+                rngCounterNumber = -1;
+                _initialText = "Teleports: ";
+                _location = new(50f, 1f, -5);
+                AddTextBox();
+
+                On.HutongGames.PlayMaker.Actions.ActivateGameObject.OnEnter += IncrementCounterForNoEyes;
+
+                var gwn = GameObject.Find("Ghost Warrior NPC").LocateMyFSM("Appear");
+
+                if (GS.GoodRNGMessage)
+                {
+                    FullScreenTitleDrop.SetupTitleUp(
+                        gwn, goodRNGMessages[UnityEngine.Random.Range(0, goodRNGMessages.Length)], "Reappear", "",
+                        1.25f, 1.25f, 1f, 1f,
+                        Color.black, Color.green,
+                        "FINISHED",
+                        () => { return rngCounterNumber <= 4; },
+                        "");
+                }
+            } else
+            {
+                On.HutongGames.PlayMaker.Actions.ActivateGameObject.OnEnter -= IncrementCounterForNoEyes;
             }
         }
 
@@ -244,6 +288,22 @@ namespace RngCounters
             {
                 if (self.Fsm.ActiveStateName.Contains("M 3"))
                 {
+                    UpdateText();
+                }
+            }
+            catch (Exception err)
+            {
+            }
+            orig(self);
+        }
+
+        private void IncrementCounterForNoEyes(On.HutongGames.PlayMaker.Actions.ActivateGameObject.orig_OnEnter orig, HutongGames.PlayMaker.Actions.ActivateGameObject self)
+        {
+            try
+            {
+                if (self.Fsm.Name.Contains("Movement") && self.Fsm.GameObject.name.ToLower().Contains("warrior no eyes") && self.gameObject.GameObject.Name == "Warp")
+                {
+                    Log($"Inside no eyes movement {self.gameObject.GameObject.Name}");
                     UpdateText();
                 }
             }
