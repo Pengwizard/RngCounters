@@ -3,6 +3,7 @@ using MagicUI.Elements;
 using Modding;
 using Satchel;
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ namespace RngCounters
         public bool Enabled = true;
         public bool ColorGradient = false;
         public bool ArchorToArena = true;
+        public bool GoodRNGMessage = true;
     }
 
     public partial class RngCountersMod : Mod, IGlobalSettings<Settings>
@@ -53,12 +55,20 @@ namespace RngCounters
             _instance = this;
         }
 
-        public override void Initialize()
+        public override List<(string, string)> GetPreloadNames()
+        {
+            return new List<(string, string)> {
+                ("Dream_Final_Boss", "Boss Control/white_solid"),
+                ("Dream_Final_Boss", "Boss Control/Boss Title")
+            };
+        }
+
+        public override void Initialize(Dictionary<string, Dictionary<string, GameObject>> preloadedObjects)
         {
             Log("Initializing");
 
             On.GameManager.OnNextLevelReady += onSceneChange;
-
+            FullScreenTitleDrop.InitializePrefabs(preloadedObjects);
 
             Log("Initialized");
         }
@@ -142,8 +152,6 @@ namespace RngCounters
                 {
                     uiRngCounter.ContentColor = Color.white;
                 }
-
-
             }
         }
 
@@ -190,6 +198,18 @@ namespace RngCounters
                 roofJumpAntic.AddCustomAction(() => {
                     UpdateText();
                 });
+
+                var gwn = GameObject.Find("Battle Scene").LocateMyFSM("Battle Scene");
+
+                if (GS.GoodRNGMessage)
+                {
+                    FullScreenTitleDrop.SetupTitleUp(
+                        gwn, "Pog Champ RNG", "Set Activation", "Wait",
+                        2f, 2f, 1f, 1f,
+                        Color.black, Color.green,
+                        "BOSS DEATH",
+                        () => { return rngCounterNumber <= 4; });
+                }
             }
 
             if (self.sceneName == "Fungus2_32")
@@ -200,6 +220,18 @@ namespace RngCounters
                 AddTextBox();
 
                 On.HutongGames.PlayMaker.Actions.Wait.OnEnter += IncrementCounterForElderHu;
+
+                var gwn = GameObject.Find("Ghost Warrior NPC").LocateMyFSM("Appear");
+
+                if (GS.GoodRNGMessage)
+                {
+                    FullScreenTitleDrop.SetupTitleUp(
+                        gwn, "Pog Champ RNG", "Reappear", "",
+                        1.25f, 1.25f, 1f, 1f,
+                        Color.black, Color.green,
+                        "FINISHED",
+                        () => { return rngCounterNumber <= 4; });
+                }
             } else
             {
                 On.HutongGames.PlayMaker.Actions.Wait.OnEnter -= IncrementCounterForElderHu;

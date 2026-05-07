@@ -30,10 +30,18 @@ namespace RngCounters
             entries.Add(new IMenuMod.MenuEntry
             {
                 Name = "Text Anchoring",
-                Description = "Can either have the text be anchored to the center of the arena, or bottom-left of screen",
-                Values = new string[] { "Arena Anchor", "UI Bottom Left" },
+                Description = "Can either have the text be anchored to the center of the arena, or bottom-right of screen",
+                Values = new string[] { "Arena Anchor", "UI Bottom Right" },
                 Saver = (i) => GS.ArchorToArena = i == 0,
                 Loader = () => GS.ArchorToArena ? 0 : 1
+            });
+            entries.Add(new IMenuMod.MenuEntry
+            {
+                Name = "Good RNG message",
+                Description = "If set, when the boss is defeated, pops up a message when you had good RNG",
+                Values = new string[] { "True", "False" },
+                Saver = (i) => GS.GoodRNGMessage = i == 0,
+                Loader = () => GS.GoodRNGMessage ? 0 : 1
             });
             return entries;
         }
