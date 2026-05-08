@@ -19,6 +19,7 @@ namespace RngCounters
 
     public partial class RngCountersMod : Mod, IGlobalSettings<Settings>
     {
+        public static int gradientIncreaseModifier = 1;
         public static Color[] gradients = new Color[] {
             new Color(000, 255, 000),
             new Color(000, 255, 000),
@@ -33,11 +34,13 @@ namespace RngCounters
 
         public static string[] goodRNGMessages = new string[] {
             "Pog Champ RNG",
-            "WOW! *Wojak pointing meme* Good RNG!",
-            "Pedro Moment",
-            "*clicks tongue* nice",
-            "horse RNG",
-            "Crazy Aura"
+            //"WOW! *Wojak pointing meme* Good RNG!",
+            //"Pedro Moment",
+            //"*clicks tongue* nice",
+            "horse Pog",
+            ":horse:",
+            ":buhflipexplode:",
+            //"Crazy Aura"
         };
 
         private static RngCountersMod _instance;
@@ -173,7 +176,7 @@ namespace RngCounters
                 tmo.text = _initialText + rngCounterNumber;
                 if (GS.ColorGradient)
                 {
-                    tmo.color = gradients[Math.Min(8, rngCounterNumber)];
+                    tmo.color = gradients[Math.Min(8, (int)(rngCounterNumber / gradientIncreaseModifier))];
                 }
             }
 
@@ -182,7 +185,7 @@ namespace RngCounters
                 uiRngCounter.Text = _initialText + rngCounterNumber;
                 if (GS.ColorGradient)
                 {
-                    uiRngCounter.ContentColor = gradients[Math.Min(8, rngCounterNumber)];
+                    uiRngCounter.ContentColor = gradients[Math.Min(8, (int)(rngCounterNumber / gradientIncreaseModifier))];
                 }
             }
         }
@@ -230,6 +233,7 @@ namespace RngCounters
             // Elder Hu
             if (self.sceneName == "Fungus2_32")
             {
+                gradientIncreaseModifier = 2;
                 rngCounterNumber = 0;
                 _initialText = "Pancakes: ";
                 _location = new(52f, 1f, -5);
