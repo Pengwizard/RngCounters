@@ -60,7 +60,7 @@ namespace RngCounters
             }
         }
 
-        public override string GetVersion() => "1.1.0";
+        public override string GetVersion() => "1.2.0";
 
         public RngCountersMod() : base("RngCounters")
         {
